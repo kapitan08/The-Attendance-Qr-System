@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --bg: #05070a;
+    --glass: rgba(255, 255, 255, 0.04);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --accent: #3b82f6;
+    --text-main: #f8fafc;
+    --text-dim: #94a3b8;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'JetBrains Mono', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--text-main);
+}
+
+.container {
+    background: var(--glass);
+    backdrop-filter: blur(20px);
+    padding: 48px 40px;
+    border-radius: 32px;
+    border: 1px solid var(--glass-border);
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+}
+
+.logo {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--accent);
+    margin-bottom: 10px;
+}
+
+h1 { font-size: 28px; font-weight: 800; }
+
+.subtitle {
+    color: var(--text-dim);
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+
+.role-select {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+.role-btn {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid var(--glass-border);
+    background: transparent;
+    color: white;
+    cursor: pointer;
+}
+
+.role-btn.active {
+    background: var(--accent);
+}
+
+input {
+    width: 100%;
+    padding: 14px;
+    margin-bottom: 12px;
+    border-radius: 12px;
+    border: none;
+    background: rgba(0,0,0,0.3);
+    color: white;
+}
+
+.login-btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.footer-note {
+    margin-top: 22px;
+    font-size: 11px;
+    color: var(--text-dim);
+    opacity: 0.7;
+    letter-spacing: 2px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- LOGO (fix: use relative path instead of C drive) -->
+    <img src="logo.png" class="logo">
+
+    <h1>Attendance Portal</h1>
+    <p class="subtitle">Authentication Required</p>
+
+    <!-- INPUTS -->
+    <input type="text" id="username" placeholder="Username">
+    <input type="password" id="password" placeholder="Password">
+
+    <button class="login-btn" onclick="login()">LOGIN</button>
+
+    <div class="footer-note">
+        © 2026 Cristian Faith Atienza • All Rights Reserved
+    </div>
+
+</div>
+
+<script>
+
+function login() {
+    const username = document.getElementById("username").value.trim();
+    const password = document.getElementById("password").value.trim();
+
+    if (!username || !password) {
+        alert("Fill all fields");
+        return;
+    }
+
+    // SIMPLE LOGIN CHECK
+    if (username === "Teacher" && password === "1234") {
+        localStorage.setItem("role", "teacher");
+        localStorage.setItem("loggedIn", "true");
+
+        // OPEN DASHBOARD
+        window.location.href = "Teacher Dashboard.html";
+    } else {
+        alert("Invalid credentials");
+    }
+}
+
+// ENTER KEY SUPPORT
+document.addEventListener("keydown", e => {
+    if (e.key === "Enter") login();
+});
+
+</script>
+
+</body>
+</html>

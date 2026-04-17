@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teacher Control</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+	<link rel="icon" type="image/x-icon" href="C:\Users\ADMIN\OneDrive\Desktop\Qr system\fav icon.png">
+    <style>
+        :root {
+            --bg: #05070a;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent: #3b82f6;
+            --text-main: #f8fafc;
+            --text-dim: #94a3b8;
+            --danger: #ef4444;
+            --success: #10b981;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            background-image: radial-gradient(circle at 0% 0%, rgba(59, 130, 246, 0.12) 0%, transparent 40%),
+                              radial-gradient(circle at 100% 100%, rgba(168, 85, 247, 0.12) 0%, transparent 40%);
+            color: var(--text-main);
+            min-height: 100vh;
+            line-height: 1.6;
+            padding-bottom: 80px; /* Space for footer */
+        }
+        .header {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(5, 7, 10, 0.8);
+            backdrop-filter: blur(12px);
+            padding: 18px 40px;
+            display: flex; justify-content: space-between; align-items: center;
+            border-bottom: 1px solid var(--glass-border);
+            z-index: 1000;
+        }
+        .header h2 {
+            font-size: 16px; font-weight: 800; letter-spacing: 2px;
+            background: linear-gradient(to right, #3b82f6, #a855f7);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .logout-btn {
+            color: var(--danger); text-decoration: none; font-size: 12px; font-weight: 700;
+            padding: 8px 18px; border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+        .logout-btn:hover { background: var(--danger); color: white; box-shadow: 0 0 15px rgba(239, 68, 68, 0.4); }
+
+        .sidebar { 
+    position: fixed; 
+    width: 260px; 
+    /* Adjusting height to fit between header (100px) and footer (~70px) */
+    height: calc(100vh - 180px); 
+    top: 100px; 
+    left: 20px;
+    background: var(--glass); 
+    backdrop-filter: blur(20px); 
+    border: 1px solid var(--glass-border);
+    border-radius: 24px; 
+    padding: 24px 16px; 
+    z-index: 100;
+    /* Optional: adds a smooth scroll if you have many nav links */
+    overflow-y: auto; 
+}
+
+        .nav-link {
+            display: flex; align-items: center; padding: 14px 20px; color: var(--text-dim);
+            text-decoration: none; font-size: 14px; font-weight: 600; margin-bottom: 10px;
+            border-radius: 12px; transition: 0.2s;
+        }
+        .nav-link:hover { background: rgba(255,255,255,0.05); color: var(--text-main); }
+        .nav-link.active {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.15), transparent);
+            color: var(--accent); border-left: 4px solid var(--accent);
+        }
+
+        .main-content { margin-left: 300px; padding: 120px 40px 40px 20px; max-width: 1400px; }
+        h1 { font-size: 28px; font-weight: 800; margin-bottom: 28px; letter-spacing: -0.5px; }
+        .card { background: var(--glass); border: 1px solid var(--glass-border); border-radius: 24px; padding: 30px; margin-bottom: 24px; }
+
+        .enroll-form { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        input, select { width: 100%; padding: 14px 18px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border);
+            border-radius: 12px; color: #fff; font-family: inherit; }
+        input:focus, select:focus { outline: none; border-color: var(--accent); background: rgba(59,130,246,0.05); }
+
+        button {
+            padding: 14px 28px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: white;
+            border: none; border-radius: 12px; font-weight: 700; font-size: 13px; cursor: pointer;
+            transition: all 0.3s; text-transform: uppercase; letter-spacing: 1px;
+        }
+        button:hover { transform: translateY(-2px); box-shadow: 0 8px 25px rgba(37,99,235,0.4); }
+
+        .btn-danger { background: transparent; border: 1px solid var(--danger); color: var(--danger); }
+        .btn-danger:hover { background: var(--danger); color: white; }
+        .btn-success { background: transparent; border: 1px solid var(--success); color: var(--success); }
+        .btn-success:hover { background: var(--success); color: white; }
+
+        #studentListContainer { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 25px; }
+        .student-account-card {
+            background: var(--glass); border-radius: 20px; padding: 24px; border: 1px solid var(--glass-border);
+            display: flex; align-items: center; justify-content: space-between;
+        }
+        .qr-box { background: white; padding: 8px; border-radius: 8px; height: 116px; }
+
+       #reader {
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 1 / 1; /* makes it a perfect square */
+    border-radius: 50px;
+    overflow: hidden;
+    border: 1px solid var(--glass-border);
+    margin: 20px auto;
+    background: #000;
+    position: relative;
+}
+
+/* Force camera video to fit inside */
+#reader video,
+#reader canvas {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover;
+    border-radius: 50px;
+}
+
+#teacherScanResult {
+    padding: 15px;
+    border-radius: 12px;
+    margin-top: 15px;
+    font-family: 'JetBrains Mono', monospace;
+    text-align: center;
+    min-height: 100px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--glass-border);
+}
+
+        .log-row { display: grid; grid-template-columns: 2fr 1.5fr 1.5fr; padding: 15px; border-bottom: 1px solid var(--glass-border); font-size: 14px; }
+        .log-header { font-weight: 800; color: var(--accent); text-transform: uppercase; font-size: 12px; }
+        .status-badge { padding: 4px 10px; border-radius: 6px; background: rgba(16,185,129,0.1); color: var(--success); font-size: 11px; font-weight: 800; }
+
+        /* ================= FOOTER ================= */
+        .footer {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    background: rgba(5, 7, 10, 0.95);
+    backdrop-filter: blur(12px);
+    border-top: 1px solid var(--glass-border);
+    /* padding: top/bottom (24px) left/right (40px) */
+    /* This "lifts" the text away from the bottom of the screen */
+    padding: 24px 40px; 
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    color: var(--text-dim);
+    z-index: 1000; 
+}
+        .footer .left {
+            font-family: 'JetBrains Mono', monospace;
+            letter-spacing: 1px;
+        }
+        .footer .right {
+            display: flex;
+            gap: 20px;
+        }
+        .footer a {
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+        .footer a:hover {
+            color: var(--accent);
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <h2>TEACHER_PANEL</h2>
+    <a href="Login Portal.html" class="logout-btn">Log Out</a>
+</div>
+
+<div class="sidebar">
+    <a href="#" onclick="showTab(0)" class="nav-link active">Section Manager</a>
+    <a href="#" onclick="showTab(1)" class="nav-link">Student Registry</a>
+    <a href="#" onclick="showTab(2)" class="nav-link">Student QR Scanner</a>
+    <a href="#" onclick="showTab(3)" class="nav-link">Attendance Logs</a>
+</div>
+
+<div class="main-content">
+    <!-- TAB 0: SECTION MANAGER -->
+    <div id="tab0" class="tab">
+        <h1>Section Manager</h1>
+        <div class="card">
+            <div style="margin-bottom: 24px;">
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 16px;">
+                    <span style="font-size: 14px; color: var(--text-dim); font-weight: 600;">MANAGE SECTIONS</span>
+                </div>
+                <div id="sectionList" style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px;"></div>
+                <button onclick="addNewSection()" class="btn-success" style="padding: 10px 24px;">+ Add New Section</button>
+            </div>
+            <p style="color: var(--text-dim); font-size: 13px;">
+                Each section has its own student list and attendance log.
+            </p>
+        </div>
+    </div>
+
+    <!-- TAB 1: STUDENT REGISTRY -->
+    <div id="tab1" class="tab" style="display:none">
+        <h1>Student Registry</h1>
+        <div class="card">
+            <div class="enroll-form">
+                <input id="regName" placeholder="Full Name">
+                <input id="regID" placeholder="Student ID (e.g. 2024-001)">
+                <select id="regSection" style="grid-column: span 2;"></select>
+                <button onclick="enrollStudent()" style="grid-column: span 2;">Enroll Student</button>
+            </div>
+        </div>
+        <div id="studentListContainer"></div>
+    </div>
+
+    <!-- TAB 2: SCANNER -->
+    <div id="tab2" class="tab" style="display:none">
+        <h1>System Scanner</h1>
+        <div class="card" style="max-width: 600px; margin: 0 auto;">
+            <div id="reader"></div>
+            <div style="display: flex; gap: 10px; justify-content: center; margin-top: 15px;">
+                <button onclick="startTeacherScanner()">Open Lens</button>
+                <button onclick="stopTeacherScanner()" class="btn-danger">Stop Lens</button>
+            </div>
+            <div id="teacherScanResult">READY FOR INPUT...</div>
+        </div>
+    </div>
+
+    <!-- TAB 3: ATTENDANCE LOGS -->
+    <div id="tab3" class="tab" style="display:none">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+            <h1>Attendance Logs</h1>
+            <div style="display: flex; gap: 12px; align-items: center;">
+                <select id="attendanceSectionSelect" onchange="renderAttendance()"
+                        style="padding: 10px 16px; background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); border-radius: 12px; color: white;">
+                </select>
+                <button onclick="exportToExcel()" style="padding: 8px 20px; background: var(--success);">Export to Excel</button>
+                <button class="btn-danger" style="padding: 8px 16px;" onclick="clearCurrentSectionLogs()">Delete Log</button>
+            </div>
+        </div>
+        <div class="card">
+            <div class="log-row log-header">
+                <div>Identity</div>
+                <div>ID Reference</div>
+                <div>Timestamp</div>
+            </div>
+            <div id="attendanceLog"></div>
+        </div>
+    </div>
+</div>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+    <div class="left">
+        Build for School Attendance • v5
+    </div>
+    <div class="right">
+        <span>Cristian faith Atienza • Developer</span>
+        <span id="currentTime"></span>
+    </div>
+</footer>
+
+<script>
+// ================= CORE SYSTEM DATA =================
+let students = JSON.parse(localStorage.getItem('students')) || [];
+let attendance = JSON.parse(localStorage.getItem('attendance')) || {};
+
+function saveToStorage() {
+    localStorage.setItem('students', JSON.stringify(students));
+    localStorage.setItem('attendance', JSON.stringify(attendance));
+}
+
+function saveSectionsToStorage() {
+    localStorage.setItem('sections', JSON.stringify(sections));
+}
+
+function initializeAttendance() {
+    sections.forEach(sec => {
+        if (!attendance[sec]) attendance[sec] = [];
+    });
+}
+initializeAttendance();
+
+// ================= NAVIGATION =================
+function showTab(n) {
+    document.querySelectorAll('.tab').forEach(t => t.style.display = 'none');
+    document.getElementById('tab' + n).style.display = 'block';
+
+    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+    document.querySelectorAll('.nav-link')[n].classList.add('active');
+
+    if (n === 0) renderSectionList();
+    if (n === 1) { populateSectionSelect(); renderStudents(); }
+    if (n === 3) { populateAttendanceSectionSelect(); renderAttendance(); }
+}
+
+// ================= SECTION MANAGER =================
+function renderSectionList() {
+    const container = document.getElementById('sectionList');
+    if (!container) return;
+    container.innerHTML = sections.map((sec, index) => `
+        <div style="display: flex; align-items: center; justify-content: space-between; background: rgba(255,255,255,0.03); padding: 14px 18px; border-radius: 12px;">
+            <span style="font-weight: 600; font-size: 15px;">${sec}</span>
+            <button onclick="removeSection(${index})" class="btn-danger" style="padding: 6px 14px; font-size: 12px;">Remove</button>
+        </div>
+    `).join('');
+}
+
+function addNewSection() {
+    if (!name) return;
+    const trimmed = name.trim();
+    if (!trimmed || sections.includes(trimmed)) return alert("Invalid or duplicate section name.");
+
+    sections.push(trimmed);
+    attendance[trimmed] = [];
+    saveSectionsToStorage();
+    saveToStorage();
+    renderSectionList();
+    alert(`✅ Section "${trimmed}" added.`);
+}
+
+function removeSection(index) {
+    const sectionName = sections[index];
+    const studentsInSection = students.filter(s => s.section === sectionName);
+
+    if (studentsInSection.length > 0) {
+        if (!confirm(`Warning: ${studentsInSection.length} students are in "${sectionName}".\n\nDelete anyway?`)) return;
+    } else if (!confirm(`Delete section "${sectionName}"?`)) return;
+
+    delete attendance[sectionName];
+    students = students.filter(s => s.section !== sectionName);
+    sections.splice(index, 1);
+
+    saveSectionsToStorage();
+    saveToStorage();
+    renderSectionList();
+    alert(`Section "${sectionName}" removed.`);
+}
+
+// ================= STUDENT REGISTRY =================
+function populateSectionSelect() {
+    const select = document.getElementById('regSection');
+    if (!select) return;
+    select.innerHTML = `<option value="">Select Section</option>` +
+        sections.map(s => `<option value="${s}">${s}</option>`).join('');
+}
+
+function enrollStudent() {
+    const name = document.getElementById('regName').value.trim();
+    const sid = document.getElementById('regID').value.trim();
+    const section = document.getElementById('regSection').value;
+
+    if (!name || !sid || !section) return alert("All fields are required.");
+    if (students.find(s => s.sid === sid)) return alert("Student ID already exists.");
+
+    students.push({ id: Date.now(), name, sid, section });
+    saveToStorage();
+
+    document.getElementById('regName').value = '';
+    document.getElementById('regID').value = '';
+    document.getElementById('regSection').value = '';
+
+    renderStudents();
+    alert(`✅ ${name} enrolled in ${section}`);
+}
+
+function renderStudents() {
+    const container = document.getElementById('studentListContainer');
+    if (!container) return;
+
+    container.innerHTML = students.length === 0 ?
+        `<div style="text-align:center; padding:40px; opacity:0.5;">No students enrolled yet.</div>` : '';
+
+    students.forEach(s => {
+        const div = document.createElement('div');
+        div.className = 'student-account-card';
+        div.innerHTML = `
+            <div class="student-info">
+                <h3>${s.name}</h3>
+                <p>UID: ${s.sid}</p>
+                <p>Section: <strong>${s.section}</strong></p>
+                <div style="display:flex; gap:10px; margin-top:12px;">
+                    <button onclick="downloadQR(${s.id})" style="background:var(--success); padding:8px 16px; font-size:12px;">📥 Download QR</button>
+                    <button class="btn-danger" style="padding:8px 16px; font-size:12px" onclick="removeStudent(${s.id})">Delete</button>
+                </div>
+            </div>
+            <div class="qr-box" id="qr-${s.id}"></div>
+        `;
+        container.appendChild(div);
+
+        new QRCode(document.getElementById(`qr-${s.id}`), {
+            text: `Student:${s.sid}`,
+            width: 100, height: 100,
+            colorDark: "#000000", colorLight: "#ffffff"
+        });
+    });
+}
+
+function removeStudent(id) {
+    if (confirm("Delete this student permanently?")) {
+        students = students.filter(s => s.id !== id);
+        saveToStorage();
+        renderStudents();
+    }
+}
+
+function downloadQR(studentId) {
+    const student = students.find(s => s.id === studentId);
+    if (!student) return;
+    const canvas = document.getElementById(`qr-${studentId}`).querySelector('canvas');
+    if (canvas) {
+        const link = document.createElement('a');
+        link.download = `${student.name.replace(/\s+/g, '_')}_${student.sid}_QR.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    }
+}
+
+// ================= SCANNER =================
+let html5QrCode = null;
+let isScanning = false;
+let lastScannedId = null;
+let lastScanTime = 0;
+
+async function startTeacherScanner() {
+    const resultDiv = document.getElementById('teacherScanResult');
+    if (isScanning) {
+        resultDiv.innerHTML = `<div style="color: var(--accent); font-weight: 700;">📷 LENS IS ALREADY ACTIVE<br><small>Point QR code at camera</small></div>`;
+        return;
+    }
+
+    resultDiv.innerHTML = "INITIALIZING CAMERA...";
+
+    if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+
+    try {
+        await html5QrCode.start(
+            { facingMode: "environment" },
+            { fps: 15, qrbox: { width: 280, height: 280 }, aspectRatio: 1.0 },
+            handleScan,
+            () => {} // silent error
+        );
+        isScanning = true;
+        resultDiv.innerHTML = `<small style="color:#10b981;">✅ Camera Active — Ready for continuous scanning</small>`;
+    } catch (err) {
+        resultDiv.innerHTML = `<div style="color: var(--danger);">CAMERA ERROR: ${err.message || err}</div>`;
+        isScanning = false;
+    }
+}
+
+function stopTeacherScanner() {
+    if (html5QrCode && isScanning) {
+        html5QrCode.stop().then(() => {
+            isScanning = false;
+            document.getElementById('teacherScanResult').innerHTML = "Scanner stopped. Click Open Lens to restart.";
+        });
+    }
+}
+
+function handleScan(decodedText) {
+    if (!decodedText.startsWith("Student:")) return;
+    const sid = decodedText.replace("Student:", "").trim();
+    const now = Date.now();
+    if (sid === lastScannedId && now - lastScanTime < 5000) return;
+
+    const student = students.find(s => s.sid === sid);
+    if (!student) {
+        document.getElementById('teacherScanResult').innerHTML = `<div style="color:var(--danger);">IDENTITY_UNKNOWN: ${sid}</div>`;
+        return;
+    }
+
+    new Audio('https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3').play().catch(() => {});
+
+    lastScannedId = sid;
+    lastScanTime = now;
+
+    if (!attendance[student.section]) attendance[student.section] = [];
+    attendance[student.section].unshift({
+        name: student.name,
+        sid: student.sid,
+        time: new Date().toLocaleString()
+    });
+
+    saveToStorage();
+    renderAttendance();
+
+    document.getElementById('teacherScanResult').innerHTML = `
+        <div style="background: rgba(16,185,129,0.1); border: 1px solid var(--success); border-radius: 12px; padding: 15px; text-align: left;">
+            <div style="color: var(--success); font-size: 10px; font-weight: 800; letter-spacing: 1px;">✓ AUTHENTICATION SUCCESSFUL</div>
+            <div style="font-size: 18px; font-weight: 800; margin: 6px 0;">${student.name.toUpperCase()}</div>
+            <div style="display: flex; justify-content: space-between; font-family: 'JetBrains Mono'; font-size: 11px; color: var(--text-dim);">
+                <span style="color: var(--accent);">${student.sid} • ${student.section}</span>
+                <span>${new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'})}</span>
+            </div>
+        </div>`;
+}
+
+// ================= ATTENDANCE LOGS =================
+function populateAttendanceSectionSelect() {
+    const select = document.getElementById('attendanceSectionSelect');
+    select.innerHTML = sections.map(s => `<option value="${s}">${s}</option>`).join('');
+}
+
+function renderAttendance() {
+    const section = document.getElementById('attendanceSectionSelect').value || sections[0];
+    const logContainer = document.getElementById('attendanceLog');
+    const logs = attendance[section] || [];
+
+    if (logs.length === 0) {
+        logContainer.innerHTML = '<div style="padding:20px; text-align:center; opacity:0.5;">No attendance records for this section yet.</div>';
+        return;
+    }
+
+    logContainer.innerHTML = logs.map(a => `
+        <div class="log-row">
+            <div><span class="status-badge">AUTHORIZED</span> ${a.name}</div>
+            <div style="font-family: 'JetBrains Mono'; opacity: 0.7">${a.sid}</div>
+            <div style="font-size: 12px; color: var(--text-dim)">${a.time}</div>
+        </div>
+    `).join('');
+}
+
+function clearCurrentSectionLogs() {
+    const section = document.getElementById('attendanceSectionSelect').value || sections[0];
+    if (confirm(`Clear all attendance logs for ${section}?`)) {
+        attendance[section] = [];
+        saveToStorage();
+        renderAttendance();
+    }
+}
+
+function exportToExcel() {
+    const section = document.getElementById('attendanceSectionSelect').value || sections[0];
+    const logs = attendance[section] || [];
+    if (logs.length === 0) return alert("No logs to export for this section.");
+
+    let csv = "Name,ID Reference,Timestamp\n";
+    logs.forEach(log => {
+        csv += `"${log.name.replace(/"/g, '""')}","${log.sid}","${log.time}"\n`;
+    });
+
+    const blob = new Blob([csv], { type: 'text/csv' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `attendance_${section.replace(/\s+/g, '_')}_${new Date().toISOString().slice(0,10)}.csv`;
+    link.click();
+    alert(`✅ Exported logs for ${section}`);
+}
+
+// ================= LIVE CLOCK IN FOOTER =================
+function updateClock() {
+    const timeEl = document.getElementById('currentTime');
+    if (timeEl) {
+        timeEl.textContent = new Date().toLocaleTimeString('en-US', { 
+            hour: '2-digit', 
+            minute: '2-digit',
+            second: '2-digit'
+        });
+    }
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Initialize
+showTab(0);
+</script>
+</body>
+</html>
